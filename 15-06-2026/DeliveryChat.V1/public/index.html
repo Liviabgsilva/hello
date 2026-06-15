@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delivery Chat - Suporte</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-pink-200 h-screen flex flex-col items-center justify-center p-4">
+
+  <div class="w-full max-w-md mb-3 flex gap-2 justify-center">
+    <button id="btn-customer" onclick="setRole('customer')" class="px-4 py-2 rounded-lg text-sm font-semibold border transition-colors">
+      Cliente (Ana)
+    </button>
+    <button id="btn-agent" onclick="setRole('agent')" class="px-4 py-2 rounded-lg text-sm font-semibold border transition-colors">
+      Atendente (Carlos)
+    </button>
+  </div>
+
+  <div class="w-full max-w-md bg-pink-400 rounded-lg shadow-md overflow-hidden flex flex-col h-[500px]">
+    <div class="bg-white text-rose-400 p-4 flex justify-between items-center">
+      <div>
+        <h1 class="text-lg font-bold">Atendimento - Pedido #101</h1>
+        <p id="chat-participants" class="text-xs opacity-90">Carregando participantes...</p>
+      </div>
+      <span class="bg-pink-200 text-white text-[11px] font-bold px-2 py-1 rounded">ATIVO</span>
+    </div>
+
+    <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-gray-50">
+    </div>
+
+    <div class="p-3 bg-white border-t flex gap-2">
+      <input id="msg-input" type="text" placeholder="Digite uma mensagem..." class="flex-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-600">
+      <button id="send-btn" class="bg-pink-200 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-pink-700">Enviar</button>
+    </div>
+  </div>
+
+  <script>
+    const orderId = 'order-101'; 
+    const messagesContainer = document.getElementById('chat-messages');
+    const participantsLabel = document.getElementById('chat-participants');
+    const msgInput = document.getElementById('msg-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    // Passo 3: Variável global para controlar o perfil atual
+    let currentRole = 'customer';
+
+    // Passo 3: Função para alternar o estilo dos botões e o placeholder
+    function setRole(role) {
+      currentRole = role;
+      const btnCustomer = document.getElementById('btn-customer');
+      const btnAgent = document.getElementById('btn-agent');
+
+      if (role === 'customer') {
+        btnCustomer.className = "px-4 py-2 rounded-lg text-sm font-semibold focus:ring-pink-400 text-white";
+        btnAgent.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-white text-gray-700 border";
+        msgInput.placeholder = "Digite uma mensagem como cliente...";
+      } else {
+        btnCustomer.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-white text-gray-700 border";
+        btnAgent.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-slate--400 text-white";
+        msgInput.placeholder = "Digite uma mensagem como atendente...";
+      }
+    }
+
+    // Passo 4: Renomeada para renderChat e com novas lógicas de estilos e agent
+    function renderChat(chat) {
+      // Atualiza o label com os nomes do cliente e do atendente
+      participantsLabel.textContent = `Cliente: ${chat.customer?.name || '---'} | Atendente: ${chat.agent?.name || 'Não atribuído'}`;
+      messagesContainer.innerHTML = '';
+
+      chat.messages.forEach(msg => {
+        const div = document.createElement('div');
+        div.className = `max-w-[80%] rounded-lg p-3 text-sm shadow-sm `;
+        
+        // Estilos modificados conforme pedido
+        if (msg.sender === 'customer') {
+          // Cliente: azul à direita
+          div.className += 'bg-rose-700 text-white self-end ml-auto';
+        } else if (msg.sender === 'agent') {
+          // Atendente: branco/verde à esquerda (usando um tom esverdeado claro)
+          div.className += 'bg-rose-900 text-white self-start';
+        } else {
+          // Sistema: cinza centralizado
+          div.className += 'bg-gray-200 text-gray-600 text-center mx-auto my-2 w-full max-w-xs';
+        }
+
+        div.innerHTML = `
+          <p class="font-bold text-[11px] opacity-75">${msg.sender.toUpperCase()}</p>
+          <p>${msg.text}</p>
+          <span class="text-[10px] block text-right mt-1 opacity-60">${msg.timestamp}</span>
+        `;
+        messagesContainer.appendChild(div);
+      });
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    // Passo 6: Adicionado try/catch para tratamento de erros no fetch
+    async function loadChat() {
+      try {
+        const res = await fetch(`/api/chats/${orderId}`);
+        const chat = await res.json();
+        renderChat(chat);
+      } catch (error) {
+        console.error("Erro ao carregar o chat do servidor:", error);
+      }
+    }
+
+    // Enviar nova mensagem
+    async function sendMessage() {
+      const text = msgInput.value.trim();
+      if (!text) return;
+
+      // Passo 5: Mudamos de 'customer' fixo para usar a variável currentRole
+      const res = await fetch(`/api/chats/${orderId}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sender: currentRole, text })
+      });
+
+      if (res.ok) {
+        msgInput.value = '';
+        loadChat(); 
+      }
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    msgInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+
+    // Passo 6: Inicializações padrão do sistema
+    setRole('customer');
+    loadChat();
+    
+    // Passo 6: Reduzido o tempo de pooling para 2000 ms (2 segundos)
+    setInterval(loadChat, 2000);
+  </script>
+</body>
+</html>
