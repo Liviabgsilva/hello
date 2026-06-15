@@ -8,11 +8,17 @@
 </head>
 <body class="bg-pink-200 h-screen flex flex-col items-center justify-center p-4">
 
+  <!-- Para teste local:
+       1) Na pasta do projeto execute: npm init -y && npm install express
+       2) Inicie o servidor: node server.js
+       3) Abra: http://localhost:3000
+  -->
+
   <div class="w-full max-w-md mb-3 flex gap-2 justify-center">
-    <button id="btn-customer" onclick="setRole('customer')" class="px-4 py-2 rounded-lg text-sm font-semibold border transition-colors">
+    <button id="btn-customer" onclick="setRole('cliente')" class="px-4 py-2 rounded-lg text-sm font-semibold border transition-colors">
       Cliente (Ana)
     </button>
-    <button id="btn-agent" onclick="setRole('agent')" class="px-4 py-2 rounded-lg text-sm font-semibold border transition-colors">
+    <button id="btn-agent" onclick="setRole('Atendente')" class="px-4 py-2 rounded-lg text-sm font-semibold border transition-colors">
       Atendente (Carlos)
     </button>
   </div>
