@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 
 const app = express();
 // Passo 1: Alterando a porta padrão de 3000 para 8080
-const PORT = process.env.PORT || 8080;
+const PORT = process.env.PORT || 5500;
 
 app.use(express.json());
 
@@ -16,8 +16,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Chat em memória (exemplo mínimo)
 let chats = {
   'order-101': {
-    customer: { name: 'Ana' },
-    agent: { name: 'Carlos' },
+    Cliente: { name: 'Ana' },
+    Atendente: { name: 'Carlos' },
     messages: [
       { sender: 'system', text: 'Atendimento iniciado', timestamp: new Date().toLocaleTimeString() }
     ]
